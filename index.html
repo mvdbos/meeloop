@@ -83,6 +83,8 @@ html[data-theme=dark] {color-scheme:dark;--surface:#1c302a;--raised:#294137;--mu
 .your-role summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
 .your-role p{margin:6px 0}
 .photo-credit{margin-top:10px}
+.pc-desk{display:none}
+@media(min-width:768px){.pc-desk{display:block;font-size:14px}.pc-mob{display:none}}
 .photo-credit small a{overflow-wrap:anywhere}
 .intro-rest-m{display:none}
 .begin-bar{margin:16px 0 4px}
@@ -178,9 +180,10 @@ html[data-theme=dark] {color-scheme:dark;--surface:#1c302a;--raised:#294137;--mu
  .briefing>.day-card{order:5}
  .briefing>.companion{order:6;margin:14px 0 8px}
  .briefing>.your-role{order:7;margin:0}
+ .briefing>.photo-credit{order:7}
  .briefing>.begin-bar{order:8;position:sticky;bottom:0;z-index:6;margin:8px calc(-1*clamp(18px,4vw,40px)) calc(-1*clamp(18px,4vw,40px));padding:10px clamp(18px,4vw,40px) calc(10px + env(safe-area-inset-bottom));background:var(--surface,#fff);border-top:1px solid var(--line,#c9d6c8);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
  .briefing>.note{order:9}
- .briefing .intro-rest{display:none}
+
  .briefing .intro-rest-m{display:block}
  .briefing .begin-bar .primary{min-height:44px}
  .similar{grid-template-columns:1fr}
@@ -3843,10 +3846,10 @@ function render(){
   const sentences=story.intro.match(/[^.!?]+[.!?]+\s*/g)||[story.intro];
   const introHead=sentences.slice(0,2).join('').trim(),introRest=sentences.slice(2).join('').trim();
   const pp=photoParts((day?'w':'s')+course,c);
-  body=`<section class="panel briefing">${pp.figure}<p class="sector">Start van je ${dayName} · Voorbeelddag</p><h2 id="moment-title" tabindex="-1">${story.title}</h2><p class="situation">${introHead}${introRest?` <span class="intro-rest">${introRest}</span>`:''}</p>
+  body=`<section class="panel briefing">${pp.figure.replace('</figure>',`<div class="photo-credit pc-desk">${pp.caption}</div></figure>`)}<p class="sector">Start van je ${dayName} · Voorbeelddag</p><h2 id="moment-title" tabindex="-1">${story.title}</h2><p class="situation">${introHead}${introRest?` <span class="intro-rest">${introRest}</span>`:''}</p>
  ${dayCard(c,day,story)}
  <blockquote class="companion"><span>${story.speaker}</span>“${story.quote}”</blockquote>
- <details class="your-role" ${isMobile()?'':'open'}><summary>Jouw rol vandaag</summary>${introRest?`<p class="intro-rest-m">${introRest}</p>`:''}<p>${story.role}</p><div class="photo-credit">${pp.caption}</div></details>
+ <section class="your-role"><h3>Jouw rol vandaag</h3><p>${story.role}</p></section><div class="photo-credit pc-mob">${pp.caption}</div>
  <div class="begin-bar"><button class="primary begin" data-begin>Begin het eerste uur</button><small class="start-time">${timeSlot(c.days[day][0][0])} · ${c.days[day][0][1]}</small></div>
  <p class="note example-note">De tijden en gesprekken horen bij deze voorbeelddag.</p></section>`;
  }else if(stage==='recap'){
